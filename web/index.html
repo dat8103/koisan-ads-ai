@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KOISAN Ads AI — demo nhân nghiệp vụ quảng cáo đa kênh</title>
+<meta name="description" content="Demo tương tác: hợp nhất số liệu 5 kênh quảng cáo, bộ luật tối ưu ngân sách, AI agent theo tool-use bị chặn khi bịa số, quy trình duyệt phân cấp.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>KOISAN — nhân nghiệp vụ quảng cáo đa kênh</h1>
+    <p>Nền tảng hợp nhất số liệu quảng cáo từ Meta, Google, Shopee, TikTok và Pancake về một schema, chấm hiệu quả từng chiến dịch và đề xuất điều chỉnh ngân sách. Trang này chạy <strong>đúng mã nguồn</strong> trong <code>src/</code> ngay trong trình duyệt.</p>
+    <div class="badges">
+      <span class="badge hl">105 test</span>
+      <span class="badge">TypeScript</span>
+      <span class="badge">không gọi API kênh nào</span>
+      <a class="badge link" id="repo-link" href="#">Mã nguồn trên GitHub →</a>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="unify">Hợp nhất số liệu</button>
+    <button role="tab" aria-selected="false" data-tab="rules">Bộ luật tối ưu</button>
+    <button role="tab" aria-selected="false" data-tab="agent">AI agent</button>
+    <button role="tab" aria-selected="false" data-tab="approve">Quy trình duyệt</button>
+    <button role="tab" aria-selected="false" data-tab="arch">Kiến trúc</button>
+  </nav>
+
+  <!-- ─── HỢP NHẤT ─────────────────────────────────────────── -->
+  <section class="panel active" id="tab-unify">
+    <div class="card">
+      <h2>Phần tốn công nhất và ít được nói tới nhất</h2>
+      <p class="hint" style="margin:0">Mỗi kênh có API riêng, cấu trúc riêng, và — phần khó — <b>định nghĩa riêng cho những khái niệm nghe giống hệt nhau</b>. Cộng thẳng số liệu từ năm kênh cho ra một con số <b>luôn lớn hơn sự thật</b>, và ban giám đốc sẽ ra quyết định dựa trên nó.</p>
+    </div>
+
+    <div class="card">
+      <h2>Quy đổi ngày theo múi giờ</h2>
+      <p class="hint">"Ngày" của Meta chốt theo múi giờ tài khoản quảng cáo, không phải múi giờ doanh nghiệp. Cùng một khoảng thời gian có thể rơi vào hai ngày khác nhau trên hai kênh.</p>
+      <div class="scroll-x"><table id="tz-tbl"></table></div>
+      <div class="note">
+        <strong>Lấy giữa trưa làm mốc, không phải nửa đêm</strong>
+        Chọn nửa đêm thì một sai lệch vài giờ đẩy cả ngày sang ngày bên cạnh. Giữa trưa cho biên an toàn 12 tiếng mỗi phía.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Đồng bộ lại không được cộng dồn</h2>
+      <p class="hint">Kênh cập nhật số liệu muộn, hoặc người vận hành chạy lại để lấp lỗ hổng dữ liệu — đồng bộ lại một khoảng ngày là chuyện thường xuyên.</p>
+      <button class="act" id="btn-sync">Chạy đồng bộ lại</button>
+      <div id="sync-out" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Đối soát — mọi kênh đều báo cáo đẹp về chính mình</h2>
+      <p class="hint">Chỉ khi đặt doanh thu kênh tự báo cạnh đơn hàng thật trong hệ thống bán hàng mới biết kênh nào thực sự mang tiền về.</p>
+      <div class="scroll-x"><table id="recon-tbl"></table></div>
+      <p class="hint" style="margin:12px 0 0">Hệ số &gt; 1 vì nhiều kênh cùng nhận công cho một đơn. Con số đó không phải để "bắt lỗi" kênh — nó là <b>hệ số hiệu chỉnh</b> để so sánh các kênh một cách công bằng.</p>
+    </div>
+
+    <div class="card">
+      <h2>Tổng hợp theo kênh</h2>
+      <div class="scroll-x"><table id="sum-tbl"></table></div>
+    </div>
+  </section>
+
+  <!-- ─── BỘ LUẬT ──────────────────────────────────────────── -->
+  <section class="panel" id="tab-rules">
+    <div class="card">
+      <h2>Vì sao bộ luật, không phải mô hình học máy</h2>
+      <p class="hint" style="margin:0">Người duyệt phải <b>hiểu được</b> vì sao hệ thống bảo tắt một quảng cáo đang tiêu tiền. "Mô hình chấm 0,3 điểm" không phải câu trả lời chấp nhận được khi giám đốc marketing hỏi. Bộ luật cho ra câu giải thích bằng đúng ngôn ngữ mà người vận hành đang dùng.</p>
+    </div>
+
+    <div class="card">
+      <h2>Ngưỡng — chỉnh và xem đề xuất đổi theo</h2>
+      <label class="field">
+        <span>Chi phí / doanh thu mục tiêu: <b id="target-label">25%</b></span>
+        <input type="range" id="target" min="5" max="60" value="25" step="5">
+      </label>
+      <label class="field">
+        <span>Trần chi phí — vượt là tắt: <b id="max-label">50%</b></span>
+        <input type="range" id="max" min="20" max="100" value="50" step="5">
+      </label>
+      <label class="field">
+        <span>Số ngày tối thiểu trước khi kết luận: <b id="days-label">3</b></span>
+        <input type="range" id="mindays" min="1" max="14" value="3" step="1">
+      </label>
+      <div id="saving-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Đề xuất cho danh mục</h2>
+      <div id="props-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Luật "chưa đủ dữ liệu" chạy trước mọi luật khác</h2>
+      <p class="hint" style="margin:0">Kết luận từ một ngày chạy và hai trăm nghìn đồng là kết luận từ nhiễu. Tắt một quảng cáo tốt vì nó khởi đầu chậm là sai lầm đắt hơn nhiều so với việc để nó chạy thêm hai ngày. Kéo "số ngày tối thiểu" lên và xem quảng cáo mới rơi về trạng thái chờ.</p>
+    </div>
+  </section>
+
+  <!-- ─── AGENT ────────────────────────────────────────────── -->
+  <section class="panel" id="tab-agent">
+    <div class="card">
+      <h2>Vấn đề</h2>
+      <p class="hint" style="margin:0">Để mô hình tự viết kế hoạch truyền thông, nó sẽ viết ra một bản nghe rất thuyết phục dựa trên <b>con số nó tự nghĩ ra</b>. Không phải vì nó cố tình bịa, mà vì nó không có cách nào biết tuần trước kênh nào chạy tốt — nên nó điền vào chỗ trống bằng thứ nghe hợp lý.</p>
+      <div class="note">
+        <strong>Cách sửa không phải là dặn "đừng bịa số"</strong>
+        Mà là <b>không cho mô hình có cơ hội bịa</b>: cấp cho nó công cụ tra cứu số liệu thật, và <b>từ chối</b> mọi đề xuất không dẫn được nguồn số liệu đã tra.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Bộ công cụ — toàn bộ chỉ đọc</h2>
+      <p class="hint">Agent không có công cụ nào thay đổi trạng thái hệ thống. Một mô hình có thể sai; sai với công cụ chỉ đọc thì cho ra một đề xuất tồi mà người duyệt sẽ bác, sai với công cụ ghi thì tiền đã tiêu mất rồi.</p>
+      <div class="scroll-x"><table id="tools-tbl"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Thử ba lượt agent</h2>
+      <label class="field">
+        <span>Tình huống</span>
+        <select id="agent-case">
+          <option value="0">Lượt 1 — kết luận ngay, chưa tra cứu gì</option>
+          <option value="1">Lượt 2 — tra đủ nhưng dẫn chỉ số không có thật</option>
+          <option value="2">Lượt 3 — tra đủ, dẫn nguồn đúng</option>
+          <option value="3">Lượt 4 — dồn 90% ngân sách vào một kênh</option>
+        </select>
+      </label>
+      <div id="agent-out"></div>
+    </div>
+
+    <div class="card">
+      <h2>Chỉ số có thật rút từ dữ liệu đã tra</h2>
+      <p class="hint">Dạng khoá <code>&lt;kênh&gt;.&lt;chỉ số&gt;</code> để việc kiểm tra là phép so khớp chuỗi chính xác, không phải đoán ý.</p>
+      <pre class="paper" id="metrics-out"></pre>
+    </div>
+  </section>
+
+  <!-- ─── DUYỆT ────────────────────────────────────────────── -->
+  <section class="panel" id="tab-approve">
+    <div class="card">
+      <h2>AI và bộ luật chỉ đề xuất, con người quyết định</h2>
+      <p class="hint" style="margin:0">Lý do không phải vì mô hình yếu. Lý do là <b>trách nhiệm</b>: khi một quyết định làm mất tiền, phải có người chịu trách nhiệm và giải thích được vì sao đã quyết như vậy. Một hệ thống tự tiêu tiền không cho ai câu trả lời đó.</p>
+    </div>
+
+    <div class="card">
+      <h2>Phân cấp theo mức tiền ảnh hưởng</h2>
+      <p class="hint">Bắt giám đốc duyệt từng thay đổi nhỏ thì hàng chờ tắc và người ta sẽ duyệt hàng loạt mà không đọc — tệ hơn là không có quy trình duyệt.</p>
+      <label class="field">
+        <span>Đăng nhập với vai trò</span>
+        <select id="role">
+          <option value="nhan_vien_ads">Nhân viên ads — trần 1 triệu/ngày</option>
+          <option value="truong_nhom">Trưởng nhóm — trần 5 triệu/ngày</option>
+          <option value="giam_doc">Giám đốc — không trần</option>
+        </select>
+      </label>
+      <div id="queue-summary"></div>
+      <div class="scroll-x" style="margin-top:12px"><table id="queue-tbl"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Chốt chặn cuối</h2>
+      <p class="hint">Chỉ đề xuất <b>đã duyệt</b> mới đẩy lên kênh được — ngăn một lỗi lập trình đẩy thẳng đề xuất chờ duyệt lên Meta.</p>
+      <button class="act" id="btn-exec">Thử đẩy đề xuất chưa duyệt lên kênh</button>
+      <div id="exec-out" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Đề xuất có hạn hiệu lực</h2>
+      <p class="hint" style="margin:0">Quá 48 giờ thì đề xuất hết hiệu lực. Số liệu dẫn tới kết luận đã cũ hai ngày, mà tình hình quảng cáo thay đổi theo giờ — duyệt một đề xuất cũ nghĩa là hành động dựa trên một bức tranh không còn đúng.</p>
+    </div>
+  </section>
+
+  <!-- ─── KIẾN TRÚC ────────────────────────────────────────── -->
+  <section class="panel" id="tab-arch">
+    <div class="card">
+      <h2>Luồng dữ liệu</h2>
+      <pre class="paper">Meta Graph ─┐
+Google Ads ─┤
+Shopee ─────┼─► sync service riêng từng kênh
+TikTok ─────┤        │
+Pancake ────┘        ▼
+              hợp nhất: tiền tệ · múi giờ · định danh
+                     │
+                     ▼
+              đối soát với đơn hàng thật
+                     │
+         ┌───────────┼───────────┐
+         ▼                       ▼
+   bộ luật tối ưu          AI agent (tool-use)
+         │                       │
+         └──────► đề xuất ◄──────┘
+                     │
+                     ▼
+            hàng chờ duyệt (phân cấp)
+                     │
+              người duyệt quyết định
+                     │
+                     ▼
+              đẩy lên kênh quảng cáo</pre>
+      <p class="hint" style="margin-top:12px">Mỗi kênh một sync service riêng: API của chúng khác nhau hoàn toàn về xác thực, phân trang, giới hạn tần suất và cách báo lỗi. Gộp chung thành một service sẽ thành một khối `if channel ==` khổng lồ, và một kênh đổi API là phải kiểm thử lại cả năm.</p>
+    </div>
+
+    <div class="card">
+      <h2>Hạ tầng hệ thống thật</h2>
+      <table>
+        <tr><td><b>Backend</b></td><td>Java 21 · Spring Boot 3.4 · PostgreSQL 16 (21 Flyway migrations)</td></tr>
+        <tr><td><b>Tích hợp</b></td><td>Meta Graph API · Google Ads · Shopee · TikTok · Pancake</td></tr>
+        <tr><td><b>AI</b></td><td>Claude theo tool-use pattern · fal.ai cho sinh ảnh</td></tr>
+        <tr><td><b>Realtime</b></td><td>WebSocket — cộng tác nhiều người trên cùng một media plan</td></tr>
+        <tr><td><b>Xuất báo cáo</b></td><td>Apache POI</td></tr>
+      </table>
+      <p class="hint" style="margin:12px 0 0">Có viết riêng lớp bảo mật: <code>SessionCookieAuthFilter</code> + <code>Pbkdf2PasswordVerifier</code> để kiểm soát vòng đời cookie và phiên làm việc cross-domain.</p>
+    </div>
+
+    <div class="card">
+      <h2>Phạm vi công khai</h2>
+      <p class="hint" style="margin:0">Repo chỉ chứa nhân nghiệp vụ: hợp nhất và đối soát số liệu, bộ luật tối ưu, quy tắc tool-use và kiểm định đầu ra agent, quy trình duyệt phân cấp. Không có mã Spring Boot, không có client API của kênh nào, không có khoá truy cập, không có prompt production, và không có số liệu quảng cáo thật. Mọi con số hiển thị ở đây là bịa.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Đặng Tuấn Đạt · Backend / Full-stack Engineer · <a id="foot-repo" href="#">github.com/dat8103</a></p>
+    <p>Không gọi API kênh nào, không gọi mô hình AI. Mọi số liệu là hư cấu.</p>
+  </footer>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

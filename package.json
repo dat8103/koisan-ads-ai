@@ -1,0 +1,30 @@
+{
+  "name": "koisan-ads-ai-core",
+  "version": "1.0.0",
+  "description": "Nhân nghiệp vụ nền tảng quảng cáo đa kênh: hợp nhất số liệu, rule engine tối ưu, AI agent theo tool-use, quy trình duyệt đề xuất",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "demo": "tsx demo/demo.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild web/app.ts --bundle --format=esm --target=es2020 --minify --outfile=web/app.js",
+    "serve": "npm run build && npx --yes serve web"
+  },
+  "keywords": [
+    "ads",
+    "meta-graph",
+    "tool-use",
+    "ai-agent",
+    "multi-channel"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
